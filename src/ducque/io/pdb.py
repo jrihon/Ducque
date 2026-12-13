@@ -13,7 +13,9 @@ def _extract_by_indices(sets_of_indices: list[tuple[int, int]], line: str) -> li
     # Find maximum value out of list
     max_value = max([item for sublist in sets_of_indices for item in sublist])
     if max_value > len(line):
-        raise IndexError(f"Length of {line} : {len(line)}\nMax length")
+        raise IndexError(
+            f"Length of {line} : {len(line)}. Length required : {max_value}."
+        )
 
     # Index into the string and return the various substrings
     return [line[x:y] for (x, y) in sets_of_indices]
@@ -64,7 +66,13 @@ class PdbInput:
             (47, 54),  # z coordinates
         ]
 
+        included_lines = ["ATOM", "HETATM"]
         for i, line in enumerate(string_buffer.splitlines()):
+            # Skip over any record that does not start with the `included_lines`
+            include_match = [line.startswith(incl) for incl in included_lines]
+            if not any(include_match):
+                continue
+
             s = _extract_by_indices(_sets_of_indices, line)
             self.atom_names.append(s[0].strip())
 
@@ -76,11 +84,18 @@ class PdbInput:
                 err_msg = str(exc) + f"Float conversion error at line {i + 1}."
                 raise TypeError(err_msg)
 
+        size = len(self.atom_names)
+        if size != len(set(self.atom_names)):
+            raise ValueError("There are duplicated atom names in the input file.")
+
         # Position coordinates at origin of basis
-        x_center, y_center, z_center = sum(x), sum(y), sum(y)
-        x0: list[float] = x - x_center
-        y0: list[float] = y - y_center
-        z0: list[float] = z - z_center
+        # TODO?: optimise with numpy
+        x_center = sum(x) / size
+        y_center = sum(y) / size
+        z_center = sum(z) / size
+        x0: list[float] = [xi - x_center for xi in x]
+        y0: list[float] = [yi - y_center for yi in y]
+        z0: list[float] = [zi - z_center for zi in z]
 
         self.coordinates: list[tuple[float, float, float]] = [
             (xi, yi, zi) for (xi, yi, zi) in zip(x0, y0, z0)
