@@ -55,6 +55,37 @@ def test_library_removal(
     library_handler_fixture.remove_entry(key=key)
 
 
+def test_library_addition_toggle_ducque_db_addition_and_removal(
+    library_handler_fixture: LibraryRepository,
+    input_a: tuple[str, dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Test if molecule can be added to the ducque internal library."""
+
+    # Set the environment variable for this test only; pytest restores it afterwards
+    monkeypatch.setenv("DUCQUE_SECRET_TOGGLE", "set")
+
+    key_a, entry_a = input_a
+    library_handler_fixture.add_entry(key=key_a, value=entry_a)
+
+    user_db = library_handler_fixture._fetch_user_db()
+    ducque_db = library_handler_fixture._fetch_ducque_db()
+
+    # Check it actually writes to the db
+    assert len(user_db) == 0
+    assert len(ducque_db) == 1
+
+    # Remove the entry from ducque's db
+    library_handler_fixture.remove_entry(key=key_a)
+
+    user_db = library_handler_fixture._fetch_user_db()
+    ducque_db = library_handler_fixture._fetch_ducque_db()
+
+    # Check it actually writes to the db
+    assert len(user_db) == 0
+    assert len(ducque_db) == 0
+
+
 @pytest.mark.xfail(raises=DuplicateLibraryKeyError)
 def test_library_addition_duplicate(
     library_handler_fixture: LibraryRepository,

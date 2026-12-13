@@ -17,7 +17,9 @@ _DEFAULT_DUCQUE_DB = (
 # WARNING: using this to override default ducque library entries,
 # and carrying out updates through pip or straight from github
 # will cause your overwritten entries to be reset.
-DUCQUE_SECRET_TOGGLE: str | None = os.getenv("DUCQUE_SECRET_TOGGLE")
+def _secret_toggle_active() -> bool:
+    """Read the toggle at call time, so changes to the environment are picked up."""
+    return os.getenv("DUCQUE_SECRET_TOGGLE") is not None
 
 
 class AbstractLibraryRepository(ABC):
@@ -109,7 +111,7 @@ class LibraryRepository(AbstractLibraryRepository):
         user_db = self._fetch_user_db()
         ducque_db = self._fetch_ducque_db()
 
-        if DUCQUE_SECRET_TOGGLE is not None:
+        if _secret_toggle_active():
             if not key in ducque_db or override:
                 ducque_db[key] = value
                 self._write_to_ducque_lib(ducque_db)
@@ -148,9 +150,9 @@ class LibraryRepository(AbstractLibraryRepository):
 
         # If developers are updating the library, a toggle needs to be active.
         # Users cannot delete entries from the original database.
-        elif key in ducque_db and DUCQUE_SECRET_TOGGLE is not None:
+        elif key in ducque_db and _secret_toggle_active():
             _ = ducque_db.pop(key)
-            self._write_to_user_lib(ducque_db)
+            self._write_to_ducque_lib(ducque_db)
             print(f"Successfully deleted {key} from ducque library.")
             return
 
