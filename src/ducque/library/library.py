@@ -1,3 +1,5 @@
+from typing import Any
+
 from ducque.library.errors import DucqueLibraryNotFound
 from ducque.library.library_handler import AbstractLibraryRepository, LibraryRepository
 from ducque.models.library_models import MoleculeValidator
@@ -30,12 +32,13 @@ class Library:
 
         return "\n".join(collected_keys)
 
-    def add(self, yaml_content: str, override: bool) -> None:
+    def add(self, input_content: dict[str, Any], override: bool) -> None:
         """Add residue to the library."""
 
-        validated_molecule = MoleculeValidator.model_validate(yaml_content)
+        validated_molecule = MoleculeValidator.model_validate(input_content)
         pdb = validated_molecule.to_pdb()
         db_entry = pdb.to_db_object()
+
         self._repository.add_entry(
             key=validated_molecule.entry_key, value=db_entry, override=override
         )

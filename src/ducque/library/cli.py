@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from yaml import safe_load
 
 from ducque.library.library import Library
 from ducque.models.library_models import CompositionValidator
@@ -34,8 +35,8 @@ def add(
     if override:
         print("Override activated!")
 
-    with yaml_file.open("r") as yml:
-        Library().add(yml.read(), override)
+    input_content = safe_load(yaml_file)
+    Library().add(input_content, override)
 
 
 @library_app.command()

@@ -26,3 +26,9 @@ def format_errors(err: ValidationError):
 
 class DucqueLibraryNotFound(FileNotFoundError):
     """More specific error to essentially the same problem."""
+
+
+class DuplicateLibraryKeyError(Exception): ...
+
+
+class NoLibraryKeyError(Exception): ...

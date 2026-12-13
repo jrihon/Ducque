@@ -1,11 +1,12 @@
 import os
-import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, override
 
 from platformdirs import user_data_path
 from yaml import safe_dump, safe_load
+
+from ducque.library.errors import DuplicateLibraryKeyError, NoLibraryKeyError
 
 _DEFAULT_DUCQUE_DB = (
     Path(__file__).resolve().parent.parent.parent / "assets" / "ducque_library.yml"
@@ -63,7 +64,7 @@ class LibraryRepository(AbstractLibraryRepository):
         """Fetch only entries from the user-defined db"""
         if self.user_db.exists():
             with open(self.user_db, "r") as db:
-                return safe_load(db.read())
+                return safe_load(db.read()) or {}
         else:
             return {}
 
@@ -110,14 +111,21 @@ class LibraryRepository(AbstractLibraryRepository):
 
         if DUCQUE_SECRET_TOGGLE is not None:
             if not key in ducque_db or override:
-                self._write_to_ducque_lib(value)
+                ducque_db[key] = value
+                self._write_to_ducque_lib(ducque_db)
+                print(f"Successfully added {key} to ducque library.")
+                return
             else:
-                print(f"Entry already exists in the Ducque's  library. {force_msg}")
+                raise DuplicateLibraryKeyError(
+                    f"Entry already exists in the Ducque's  library. {force_msg}"
+                )
         else:
             if not key in user_db or override:
-                self._write_to_user_lib(value)
+                user_db[key] = value
+                self._write_to_user_lib(user_db)
+                print(f"Successfully added {key} to user library.")
             else:
-                print(
+                raise DuplicateLibraryKeyError(
                     f"Entry already exists in the User's defined library. {force_msg}"
                 )
 
@@ -127,7 +135,6 @@ class LibraryRepository(AbstractLibraryRepository):
 
         Remove the entry from the object, then write to disk.
         """
-        print(f"Deleting {key}")
 
         user_db = self._fetch_user_db()
         ducque_db = self._fetch_ducque_db()
@@ -136,6 +143,7 @@ class LibraryRepository(AbstractLibraryRepository):
         if key in user_db:
             _ = user_db.pop(key)
             self._write_to_user_lib(user_db)
+            print(f"Successfully deleted {key} from user library.")
             return
 
         # If developers are updating the library, a toggle needs to be active.
@@ -143,8 +151,10 @@ class LibraryRepository(AbstractLibraryRepository):
         elif key in ducque_db and DUCQUE_SECRET_TOGGLE is not None:
             _ = ducque_db.pop(key)
             self._write_to_user_lib(ducque_db)
+            print(f"Successfully deleted {key} from ducque library.")
             return
 
         else:
-            print(f"Entry with key {key} does not exist in the ducque library.")
-            sys.exit(1)
+            raise NoLibraryKeyError(
+                f"Entry with key {key} does not exist in the ducque library."
+            )
