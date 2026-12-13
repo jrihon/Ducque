@@ -1,4 +1,5 @@
 import os
+import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, override
@@ -24,10 +25,10 @@ class AbstractLibraryRepository(ABC):
     def fetch_entries(self) -> dict[str, Any]: ...
 
     @abstractmethod
-    def add_entry(self, entry: dict[str, Any], override: bool) -> None: ...
+    def add_entry(self, key: str, value: dict[str, Any], override: bool) -> None: ...
 
     @abstractmethod
-    def remove_entry(self, entry_key: str) -> None: ...
+    def remove_entry(self, key: str) -> None: ...
 
 
 class LibraryRepository(AbstractLibraryRepository):
@@ -92,53 +93,56 @@ class LibraryRepository(AbstractLibraryRepository):
         self._write_to_db(self.user_db, content_yaml)
 
     @override
-    def add_entry(self, entry: dict[str, Any], override: bool = False) -> None:
+    def add_entry(
+        self, key: str, value: dict[str, Any], override: bool = False
+    ) -> None:
         """Handles writing (addition of entry) to the library.
 
         Merge the two objects together, then write to disk.
         """
-        print(f"Adding {entry}")
+        print(f"Adding {key}")
 
         force_msg = "Use the '-f/--force' to override the entry."
         user_db = self._fetch_user_db()
         ducque_db = self._fetch_ducque_db()
 
         if DUCQUE_SECRET_TOGGLE is not None:
-            if not entry in ducque_db or override:
-                self._write_to_ducque_lib(entry)
+            if not key in ducque_db or override:
+                self._write_to_ducque_lib(value)
             else:
                 print(f"Entry already exists in the Ducque's  library. {force_msg}")
         else:
-            if not entry in user_db or override:
-                self._write_to_user_lib(entry)
+            if not key in user_db or override:
+                self._write_to_user_lib(value)
             else:
                 print(
                     f"Entry already exists in the User's defined library. {force_msg}"
                 )
 
     @override
-    def remove_entry(self, entry_key: str) -> None:
+    def remove_entry(self, key: str) -> None:
         """Handles writing (removal of entry)to the library.
 
         Remove the entry from the object, then write to disk.
         """
-        print(f"Deleting {entry_key}")
+        print(f"Deleting {key}")
 
         user_db = self._fetch_user_db()
         ducque_db = self._fetch_ducque_db()
 
         # Try the user library
-        if entry_key in user_db:
-            _ = user_db.pop(entry_key)
+        if key in user_db:
+            _ = user_db.pop(key)
             self._write_to_user_lib(user_db)
             return
 
         # If developers are updating the library, a toggle needs to be active.
         # Users cannot delete entries from the original database.
-        elif entry_key in ducque_db and DUCQUE_SECRET_TOGGLE is not None:
-            _ = ducque_db.pop(entry_key)
+        elif key in ducque_db and DUCQUE_SECRET_TOGGLE is not None:
+            _ = ducque_db.pop(key)
             self._write_to_user_lib(ducque_db)
             return
 
         else:
-            print(f"Entry with key {entry_key} does not exist in the ducque library.")
+            print(f"Entry with key {key} does not exist in the ducque library.")
+            sys.exit(1)

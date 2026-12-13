@@ -1,6 +1,6 @@
 from ducque.library.errors import DucqueLibraryNotFound
 from ducque.library.library_handler import AbstractLibraryRepository, LibraryRepository
-from ducque.library.validator import MoietyTypeValidator
+from ducque.models.library_models import validate_moiety_type
 
 RESERVED_DIR = ["sugar", "linker", "base"]
 
@@ -33,8 +33,12 @@ class Library:
     def add(self, yaml_content: str, override: bool) -> None:
         """Add residue to the library."""
 
-        validated_molecule = MoietyTypeValidator(yaml_content)
-        self._repository.add_entry(validated_molecule.py_obj, override)
+        validated_molecule = validate_moiety_type(yaml_content)
+        pdb = validated_molecule.to_pdb()
+        db_entry = pdb.to_db_object()
+        self._repository.add_entry(
+            key=validated_molecule.entry_key, value=db_entry, override=override
+        )
 
     def remove(self, entry: str) -> None:
         """Remove residue from the library."""
