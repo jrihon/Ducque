@@ -13,7 +13,9 @@ _DEFAULT_DUCQUE_DB = (
 
 
 # Set locally to DUCQUE_SECRET_TOGGLE=foobar, or literaly anything else.
-# Defaults to None
+# WARNING: using this to override default ducque library entries,
+# and carrying out updates through pip or straight from github
+# will cause your overwritten entries to be reset.
 DUCQUE_SECRET_TOGGLE: str | None = os.getenv("DUCQUE_SECRET_TOGGLE")
 
 

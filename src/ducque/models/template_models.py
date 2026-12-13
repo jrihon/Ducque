@@ -3,11 +3,8 @@ from pathlib import Path
 
 from ducque.models.construct_models import ConstructValidator
 from ducque.models.library_models import (
-    LinkerValidator,
     MoietyType,
     MoleculeValidator,
-    NucleobaseValidator,
-    SugarValidator,
 )
 
 _base_path_test = Path(".")
@@ -19,30 +16,14 @@ class TemplateType(StrEnum):
     We use the `.model_construct()` method to bypass validation, since the source is trusted.
     """
 
-    ADD_LINKER = "add-linker"
-    ADD_NUCLEOBASE = "add-nucleobase"
-    ADD_SUGAR = "add-sugar"
+    ADD_MOLECULE = "add-molecule"
     CONSTRUCT = "construct"
 
     @classmethod
-    def _sugar(cls) -> SugarValidator:
+    def _molecule(cls) -> MoleculeValidator:
 
-        return SugarValidator.model_construct(
+        return MoleculeValidator.model_construct(
             file_path=_base_path_test, moiety_type=MoietyType.SUGAR
-        )
-
-    @classmethod
-    def _linker(cls) -> LinkerValidator:
-
-        return LinkerValidator.model_construct(
-            file_path=_base_path_test, moiety_type=MoietyType.LINKER
-        )
-
-    @classmethod
-    def _nucleobase(cls) -> NucleobaseValidator:
-
-        return NucleobaseValidator.model_construct(
-            file_path=_base_path_test, moiety_type=MoietyType.NUCLEOBASE
         )
 
     @classmethod
@@ -55,11 +36,7 @@ class TemplateType(StrEnum):
     def get_model(self) -> MoleculeValidator | ConstructValidator:
 
         match self:
-            case TemplateType.ADD_SUGAR:
-                return TemplateType._sugar()
-            case TemplateType.ADD_NUCLEOBASE:
-                return TemplateType._nucleobase()
-            case TemplateType.ADD_LINKER:
-                return TemplateType._linker()
+            case TemplateType.ADD_MOLECULE:
+                return TemplateType._molecule()
             case TemplateType.CONSTRUCT:
                 return TemplateType._construct()

@@ -1,13 +1,10 @@
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
-import typer
-import yaml
-from pydantic import BaseModel, BeforeValidator, TypeAdapter, ValidationError
+from pydantic import BaseModel, BeforeValidator
 
 from ducque.io.pdb import PdbInput
-from ducque.library.errors import format_errors
 from ducque.models.utils import enum_lower, path_exists
 
 
@@ -21,65 +18,18 @@ class MoietyType(StrEnum):
     NUCLEOBASE = "nucleobase"
 
 
-MoietyTypeField = Annotated[MoietyType, BeforeValidator(enum_lower)]
-
-moiety_type_field = TypeAdapter(MoietyTypeField)
-
-
 ##
 # Moiety BaseModels
 ##
-class MoietyValidatorMixin(BaseModel):
-    """Class to use as base to inherit from, for the validator."""
+class MoleculeValidator(BaseModel):
+    """Class to validate IO and parse molecules to the desired format."""
 
     entry_key: str
     file_path: Annotated[Path, BeforeValidator(path_exists)]
-    moiety_type: MoietyTypeField
+    moiety_type: Annotated[MoietyType, BeforeValidator(enum_lower)]
 
     def to_pdb(self) -> PdbInput:
         return PdbInput.from_path(self.file_path)
-
-
-class SugarValidator(MoietyValidatorMixin): ...
-
-
-class LinkerValidator(MoietyValidatorMixin): ...
-
-
-class NucleobaseValidator(MoietyValidatorMixin): ...
-
-
-# Collect into single type
-type MoleculeValidator = SugarValidator | LinkerValidator | NucleobaseValidator
-
-
-def validate_moiety_type(yaml_content: str) -> MoleculeValidator:
-    """Factory function to validate the type of input, based on the MoietyType."""
-
-    def _assert_molecule_type(py_obj: dict[str, Any]) -> type[MoleculeValidator]:
-        """Use the `moiety_type_field` to validate the input molecule type.
-
-        This pydantic.TypeAdapter is used to parse the given dict.
-        This only checks for the `moiety_type` field, to do an initial check.
-        """
-        moiety_type = moiety_type_field.validate_python(py_obj)
-
-        match moiety_type:
-            case MoietyType.SUGAR:
-                return SugarValidator
-            case MoietyType.LINKER:
-                return LinkerValidator
-            case MoietyType.NUCLEOBASE:
-                return NucleobaseValidator
-
-    py_obj: dict[str, Any] = yaml.safe_load(yaml_content)
-    validator_cls = _assert_molecule_type(py_obj)
-
-    try:
-        return validator_cls.model_validate(py_obj)
-    except ValidationError as err:
-        typer.secho(format_errors(err), fg=typer.colors.RED, err=True)
-        raise typer.Exit(code=1)
 
 
 class CompositionValidator(BaseModel):
