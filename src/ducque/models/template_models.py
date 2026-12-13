@@ -25,28 +25,28 @@ class TemplateType(StrEnum):
     CONSTRUCT = "construct"
 
     @classmethod
-    def _fill_sugar(cls) -> SugarValidator:
+    def _sugar(cls) -> SugarValidator:
 
         return SugarValidator.model_construct(
             file_path=_base_path_test, moiety_type=MoietyType.SUGAR
         )
 
     @classmethod
-    def _fill_linker(cls) -> LinkerValidator:
+    def _linker(cls) -> LinkerValidator:
 
         return LinkerValidator.model_construct(
             file_path=_base_path_test, moiety_type=MoietyType.LINKER
         )
 
     @classmethod
-    def _fill_nucleobase(cls) -> NucleobaseValidator:
+    def _nucleobase(cls) -> NucleobaseValidator:
 
         return NucleobaseValidator.model_construct(
             file_path=_base_path_test, moiety_type=MoietyType.NUCLEOBASE
         )
 
     @classmethod
-    def _fill_construct(cls) -> ConstructValidator:
+    def _construct(cls) -> ConstructValidator:
 
         return ConstructValidator.model_construct(
             sequence=["foo"], complement=["bar"], output_filename="sugar"
@@ -56,10 +56,10 @@ class TemplateType(StrEnum):
 
         match self:
             case TemplateType.ADD_SUGAR:
-                return TemplateType._fill_sugar()
+                return TemplateType._sugar()
             case TemplateType.ADD_NUCLEOBASE:
-                return TemplateType._fill_nucleobase()
+                return TemplateType._nucleobase()
             case TemplateType.ADD_LINKER:
-                return TemplateType._fill_linker()
+                return TemplateType._linker()
             case TemplateType.CONSTRUCT:
-                return TemplateType._fill_construct()
+                return TemplateType._construct()

@@ -4,14 +4,14 @@ from typing import Annotated
 import typer
 
 from ducque.library.library import Library
+from ducque.models.library_models import CompositionValidator
 
 library_app = typer.Typer(help="Manage the nucleotide library.")
 
 
-@library_app.command()
+@library_app.command(help="Lists all entries in the library.")
 def list():
     """List all entries currently existing in the library."""
-    print("listing all entries ...")
     entries = Library().list_entries()
     print(entries)
 
@@ -66,3 +66,18 @@ def where() -> None:
         print(f"{correct} directory created at '{user_lib}'")
     else:
         print(f"{void} directory not yet created.")
+
+
+@library_app.command()
+def compose() -> None:
+    _ = CompositionValidator(
+        nucleobase="",
+        linker="",
+        sugar="",
+        residue_name="",
+        nucleobase_set_atoms=[""],
+        backbone_set_atoms=[""],
+        linker_set_atoms=[""],
+        backbone_set_angles=[0.1],
+        backbone_set_dihedrals=[0.1],
+    )
