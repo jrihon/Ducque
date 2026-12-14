@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import yaml
+
 from ducque.library import Library
 from ducque.library.library_handler import LibraryRepository
 from ducque.models.library_models import MoietyType
@@ -9,9 +11,9 @@ from ducque.models.library_models import MoietyType
 
 
 def test_add_and_then_remove_molecule(
-    nucleoside_pdb_path: Path,
+    nucleobase_pdb_path: Path,
     mock_library_repository: LibraryRepository,
-    # tmp_path,
+    tmp_path,
 ) -> None:
     """Test the addition of a molecule."""
 
@@ -21,13 +23,17 @@ def test_add_and_then_remove_molecule(
     # Set up yaml input file
     content = {
         "entry_key": entry_key,
-        "moiety_type": str(MoietyType.SUGAR),
-        "file_path": str(nucleoside_pdb_path),
+        "moiety_type": str(MoietyType.NUCLEOBASE),
+        "file_path": str(nucleobase_pdb_path),
+        "set_of_atoms": ["N9", "C1", "C8"],
     }
+    yaml_string = yaml.safe_dump(content)
+    yaml_file = Path(tmp_path) / "molecule-to-add.yml"
+    yaml_file.write_text(yaml_string)
 
     # Add to library
     library = Library(mock_library_repository)
-    library.add(content, override=False)
+    library.add(yaml_file.read_text(), override=False)
 
     new_entry = library._repository.fetch_entries()
 

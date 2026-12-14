@@ -1,8 +1,6 @@
-from typing import Any
-
 from ducque.library.errors import DucqueLibraryNotFound
 from ducque.library.library_handler import AbstractLibraryRepository, LibraryRepository
-from ducque.models.library_models import MoleculeValidator
+from ducque.models.library_models import validate_moiety_type
 
 RESERVED_DIR = ["sugar", "linker", "base"]
 
@@ -32,10 +30,10 @@ class Library:
 
         return "\n".join(collected_keys)
 
-    def add(self, input_content: dict[str, Any], override: bool) -> None:
+    def add(self, input_content: str, override: bool) -> None:
         """Add residue to the library."""
 
-        validated_molecule = MoleculeValidator.model_validate(input_content)
+        validated_molecule = validate_moiety_type(input_content)
         pdb = validated_molecule.to_pdb()
         db_entry = pdb.to_db_object()
 

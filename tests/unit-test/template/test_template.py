@@ -3,7 +3,7 @@ from pydantic import BaseModel, ValidationError
 
 from ducque.models.construct_models import ConstructValidator
 from ducque.models.library_models import (
-    MoleculeValidator,
+    MoleculeValidatorMixin,
 )
 from ducque.template import Template
 
@@ -14,7 +14,7 @@ from ducque.template import Template
     "template_type,expected_model",
     [
         ("construct", ConstructValidator),
-        ("add-molecule", MoleculeValidator),
+        ("add-molecule", MoleculeValidatorMixin),
     ],
 )
 def test_template_factory_works(

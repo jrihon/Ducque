@@ -7,7 +7,7 @@ def format_errors(err: ValidationError):
 
     e.error_count()   # int, the number of errors
     e.errors()        # list[dict], one dict per error
-    e.title           # "MoleculeValidator", the model name
+    e.title           # "MoleculeValidatorMixin", the model name
     str(e)            # Pydantic's own multi-line summary
     e.json()          # the errors as a JSON string
 

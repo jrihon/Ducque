@@ -4,7 +4,7 @@ from pathlib import Path
 from ducque.models.construct_models import ConstructValidator
 from ducque.models.library_models import (
     MoietyType,
-    MoleculeValidator,
+    MoleculeValidatorMixin,
 )
 
 _base_path_test = Path(".")
@@ -20,9 +20,9 @@ class TemplateType(StrEnum):
     CONSTRUCT = "construct"
 
     @classmethod
-    def _molecule(cls) -> MoleculeValidator:
+    def _molecule(cls) -> MoleculeValidatorMixin:
 
-        return MoleculeValidator.model_construct(
+        return MoleculeValidatorMixin.model_construct(
             file_path=_base_path_test, moiety_type=MoietyType.SUGAR
         )
 
@@ -33,7 +33,7 @@ class TemplateType(StrEnum):
             sequence=["foo"], complement=["bar"], output_filename="sugar"
         )
 
-    def get_model(self) -> MoleculeValidator | ConstructValidator:
+    def get_model(self) -> MoleculeValidatorMixin | ConstructValidator:
 
         match self:
             case TemplateType.ADD_MOLECULE:
