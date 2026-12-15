@@ -2,10 +2,10 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
-from yaml import safe_load
+from pydantic import ValidationError
 
+from ducque.library.errors import format_errors
 from ducque.library.library import Library
-from ducque.models.library_models import CompositionValidator
 
 library_app = typer.Typer(help="Manage the nucleotide library.")
 
@@ -13,7 +13,7 @@ library_app = typer.Typer(help="Manage the nucleotide library.")
 @library_app.command(help="Lists all entries in the library.")
 def list():
     """List all entries currently existing in the library."""
-    entries = Library().list_entries()
+    entries = Library().list()
     print(entries)
 
 
@@ -35,15 +35,18 @@ def add(
     if override:
         print("Override activated!")
 
-    input_content = safe_load(yaml_file)
-    Library().add(input_content, override)
+    try:
+        Library().add(yaml_file.read_text(), override)
+    except ValidationError as err:
+        typer.secho(format_errors(err), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
 
 
 @library_app.command()
-def remove(yaml_file: str):
+def remove(entry_key: str):
     """Remove a molecule from the library."""
-    print(f"Removing {yaml_file}")
-    Library().remove(yaml_file)
+    print(f"Removing {entry_key}")
+    Library().remove(entry_key)
 
 
 @library_app.command()
@@ -71,14 +74,4 @@ def where() -> None:
 
 @library_app.command()
 def compose() -> None:
-    _ = CompositionValidator(
-        nucleobase="",
-        linker="",
-        sugar="",
-        residue_name="",
-        nucleobase_set_atoms=[""],
-        backbone_set_atoms=[""],
-        linker_set_atoms=[""],
-        backbone_set_angles=[0.1],
-        backbone_set_dihedrals=[0.1],
-    )
+    print("Composition called.")

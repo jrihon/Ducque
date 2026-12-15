@@ -112,6 +112,13 @@ class PdbInput:
         with open(path, "r") as pdbfile:
             return cls(pdbfile.read())
 
+    def deconstruct(self) -> dict[str, tuple[float, float, float]]:
+        """
+        Temporary model until we can figure out what to do with it.
+        """
+
+        return dict(zip(self.atom_names, self.coordinates))
+
     def to_db_object(self) -> dict[str, Any]:
         """Turn the list of atom names and coordinates into a kv-pair.
 

@@ -7,9 +7,10 @@ from platformdirs import user_data_path
 from yaml import safe_dump, safe_load
 
 from ducque.library.errors import DuplicateLibraryKeyError, NoLibraryKeyError
+from ducque.models.library_models import DatabaseTables, DucqueRecord, LibraryDatabase
 
 _DEFAULT_DUCQUE_DB = (
-    Path(__file__).resolve().parent.parent.parent / "assets" / "ducque_library.yml"
+    Path(__file__).resolve().parent.parent / "assets" / "ducque_library.yml"
 )
 
 
@@ -27,10 +28,12 @@ class AbstractLibraryRepository(ABC):
     user_db: Path
 
     @abstractmethod
-    def fetch_entries(self) -> dict[str, Any]: ...
+    def fetch_entries(self) -> LibraryDatabase: ...
 
     @abstractmethod
-    def add_entry(self, key: str, value: dict[str, Any], override: bool) -> None: ...
+    def add_entry(
+        self, key: str, record: DucqueRecord, table: DatabaseTables, override: bool
+    ) -> None: ...
 
     @abstractmethod
     def remove_entry(self, key: str) -> None: ...
@@ -71,9 +74,15 @@ class LibraryRepository(AbstractLibraryRepository):
             return {}
 
     @override
-    def fetch_entries(self) -> dict[str, Any]:
-        """Read all entries from the library"""
-        return {**self._fetch_ducque_db(), **self._fetch_user_db()}
+    def fetch_entries(self) -> LibraryDatabase:
+        """Read all entries from the library.
+
+        The user library can technically override, but we guarantee keys
+        are unique across both databases.
+        """
+        ducque_db = LibraryDatabase.model_validate(self._fetch_ducque_db())
+        user_db = LibraryDatabase.model_validate(self._fetch_user_db())
+        return ducque_db.merged_with(user_db)
 
     @staticmethod
     def _write_to_db(database_path: Path, content: str):
@@ -99,7 +108,11 @@ class LibraryRepository(AbstractLibraryRepository):
 
     @override
     def add_entry(
-        self, key: str, value: dict[str, Any], override: bool = False
+        self,
+        key: str,
+        record: DucqueRecord,
+        table: DatabaseTables,
+        override: bool = False,
     ) -> None:
         """Handles writing (addition of entry) to the library.
 
@@ -108,13 +121,14 @@ class LibraryRepository(AbstractLibraryRepository):
         print(f"Adding {key}")
 
         force_msg = "Use the '-f/--force' to override the entry."
-        user_db = self._fetch_user_db()
-        ducque_db = self._fetch_ducque_db()
+        user_db = LibraryDatabase(**self._fetch_user_db())
+        ducque_db = LibraryDatabase(**self._fetch_ducque_db())
 
         if _secret_toggle_active():
-            if not key in ducque_db or override:
-                ducque_db[key] = value
-                self._write_to_ducque_lib(ducque_db)
+            db_table = ducque_db.table(table)
+            if not key in db_table or override:
+                db_table[key] = record  # updates a reference
+                self._write_to_ducque_lib(ducque_db.dump())
                 print(f"Successfully added {key} to ducque library.")
                 return
             else:
@@ -123,8 +137,9 @@ class LibraryRepository(AbstractLibraryRepository):
                 )
         else:
             if not key in user_db or override:
-                user_db[key] = value
-                self._write_to_user_lib(user_db)
+                db_table = user_db.table(table)
+                db_table[key] = record
+                self._write_to_user_lib(user_db.dump())
                 print(f"Successfully added {key} to user library.")
             else:
                 raise DuplicateLibraryKeyError(

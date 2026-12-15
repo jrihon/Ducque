@@ -14,6 +14,11 @@ def test_where(library_fixture: Library):
     assert isinstance(user_lib, str)
 
 
+def test_list(library_fixture: Library):
+
+    library_fixture.list()
+
+
 def test_library_addition(
     library_handler_fixture: LibraryRepository,
     input_a: tuple[str, dict[str, Any]],
