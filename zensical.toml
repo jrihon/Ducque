@@ -17,6 +17,7 @@ nav = [
       { "Randomise" = "manual/usage/randomise.md" },
       { "XYZ → PDB" = "manual/usage/xyz-to-pdb.md" },
       { "GUI" = "manual/usage/gui.md" },
+      { "Library" = "manual/usage/library.md" },
       { "Available input by default" = "manual/usage/available-inputs.md" },
       { "Step-by-step instructions" = "manual/usage/step-by-step.md" },
     ] },

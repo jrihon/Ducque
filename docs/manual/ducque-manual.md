@@ -22,6 +22,7 @@ Katholieke Universiteit Leuven (KUL).*
     - [Randomise](usage/randomise.md)
     - [XYZ → PDB](usage/xyz-to-pdb.md)
     - [Graphical User Interface (GUI)](usage/gui.md)
+    - [Library](usage/library.md)
     - [Available input by default](usage/available-inputs.md)
     - [Step-by-step instructions](usage/step-by-step.md)
 5. User implementation of customised nucleic acids

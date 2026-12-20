@@ -43,10 +43,23 @@ def add(
 
 
 @library_app.command()
-def remove(entry_key: str):
+def remove(
+    yaml_file: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            help="Input file to remove molecule from database, YAML format.",
+        ),
+    ],
+):
     """Remove a molecule from the library."""
-    print(f"Removing {entry_key}")
-    Library().remove(entry_key)
+    print(f"Removing {yaml_file}")
+
+    try:
+        Library().remove(yaml_file.read_text())
+    except ValidationError as err:
+        typer.secho(format_errors(err), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
 
 
 @library_app.command()
