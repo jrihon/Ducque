@@ -18,3 +18,5 @@ wheels/
 
 # Zensical site/ directory
 site/
+
+.claude

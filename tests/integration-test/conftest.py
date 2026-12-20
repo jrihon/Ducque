@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 
+from ducque.library.library_handler import LibraryRepository
+
 
 @pytest.fixture
 def snapshot_main_directory() -> Path:
@@ -61,3 +63,19 @@ def transmute_linker_inputfile() -> Path:
 @pytest.fixture
 def transmute_nucleobase_inputfile() -> Path:
     return Path("tests/test-data/transmute/transmute-nucleobase.tinp")
+
+
+@pytest.fixture
+def mock_library_repository(tmp_path) -> LibraryRepository:
+    """Create a mock database location for the LibraryRepository, then pass it to Library()."""
+
+    repository = LibraryRepository(
+        ducque_db=Path(tmp_path) / "ducque_library.yml",
+        user_db=Path(tmp_path) / "user_library.yml",
+    )
+
+    # Initialise the databases
+    repository.ducque_db.touch()
+    repository.user_db.touch()
+
+    return repository
