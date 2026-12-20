@@ -36,7 +36,7 @@ class AbstractLibraryRepository(ABC):
     ) -> None: ...
 
     @abstractmethod
-    def remove_entry(self, key: str) -> None: ...
+    def remove_entry(self, key: str, table: DatabaseTables) -> None: ...
 
 
 class LibraryRepository(AbstractLibraryRepository):
@@ -136,8 +136,8 @@ class LibraryRepository(AbstractLibraryRepository):
                     f"Entry already exists in the Ducque's  library. {force_msg}"
                 )
         else:
-            if not key in user_db or override:
-                db_table = user_db.table(table)
+            db_table = user_db.table(table)
+            if not key in db_table or override:
                 db_table[key] = record
                 self._write_to_user_lib(user_db.dump())
                 print(f"Successfully added {key} to user library.")
@@ -147,27 +147,33 @@ class LibraryRepository(AbstractLibraryRepository):
                 )
 
     @override
-    def remove_entry(self, key: str) -> None:
+    def remove_entry(
+        self,
+        key: str,
+        table: DatabaseTables,
+    ) -> None:
         """Handles writing (removal of entry)to the library.
 
         Remove the entry from the object, then write to disk.
         """
 
-        user_db = self._fetch_user_db()
-        ducque_db = self._fetch_ducque_db()
+        user_db = LibraryDatabase(**self._fetch_user_db())
+        ducque_db = LibraryDatabase(**self._fetch_ducque_db())
 
         # Try the user library
-        if key in user_db:
-            _ = user_db.pop(key)
-            self._write_to_user_lib(user_db)
+        db_table = user_db.table(table)
+        ducque_db_table = ducque_db.table(table)
+        if key in db_table:
+            _ = db_table.pop(key)
+            self._write_to_user_lib(user_db.dump())
             print(f"Successfully deleted {key} from user library.")
             return
 
         # If developers are updating the library, a toggle needs to be active.
         # Users cannot delete entries from the original database.
-        elif key in ducque_db and _secret_toggle_active():
-            _ = ducque_db.pop(key)
-            self._write_to_ducque_lib(ducque_db)
+        elif key in ducque_db_table and _secret_toggle_active():
+            _ = ducque_db_table.pop(key)
+            self._write_to_ducque_lib(ducque_db.dump())
             print(f"Successfully deleted {key} from ducque library.")
             return
 

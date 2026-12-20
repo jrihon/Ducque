@@ -81,7 +81,7 @@ class CompositionRecord(BaseModel):
     pairs_with: list[str]
 
 
-_INPUT_ONLY = {"entry_key", "file_path", "moiety_type"}
+_INPUT_ONLY = {"entry_key", "file_path", "database_type"}
 _RECORD_FOR = {
     DatabaseTables.SUGAR: SugarRecord,
     DatabaseTables.LINKER: LinkerRecord,
@@ -120,6 +120,13 @@ class AddMoleculeValidator(BaseModel):
         data = self.model_dump(exclude=_INPUT_ONLY)
         data["atoms"] = self._parse_pdb()
         return _RECORD_FOR[self.database_type].model_validate(data)
+
+
+class RemoveMoleculeValidator(BaseModel):
+    """Validate input removal of a key in a particular table."""
+
+    entry_key: str
+    database_type: Annotated[DatabaseTables, BeforeValidator(enum_lower)]
 
 
 class LibraryDatabase(BaseModel):

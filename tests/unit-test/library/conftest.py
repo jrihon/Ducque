@@ -1,10 +1,10 @@
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 from ducque.library import Library
 from ducque.library.library_handler import LibraryRepository
+from ducque.models.library_models import DatabaseTables, LinkerRecord
 
 
 @pytest.fixture
@@ -36,28 +36,36 @@ def library_fixture(library_handler_fixture) -> Library:
 
 
 @pytest.fixture
-def input_a() -> tuple[str, dict[str, Any]]:
+def record_a() -> tuple[str, DatabaseTables, LinkerRecord]:
     """Instance the Library() for its operations."""
 
     return (
         "key_a",
-        {
-            "C1": ["1.00", "1.51", "0.28"],
-            "C2": ["3.10", "2.51", "0.08"],
-            "C3": ["1.80", "1.5", "0.8"],
-        },
+        DatabaseTables.LINKER,
+        LinkerRecord(
+            atoms={
+                "C1": ["1.00", "1.51", "0.28"],
+                "C2": ["3.10", "2.51", "0.08"],
+                "C3": ["1.80", "1.5", "0.8"],
+            },
+            atoms_for_ops=["C1", "C2", "C3"],
+        ),
     )
 
 
 @pytest.fixture
-def input_b() -> tuple[str, dict[str, Any]]:
+def record_b() -> tuple[str, str, LinkerRecord]:
     """Instance the Library() for its operations."""
 
     return (
         "key_b",
-        {
-            "N1": ["1.00", "1.51", "0.28"],
-            "N2": ["3.10", "2.51", "0.08"],
-            "N3": ["1.80", "1.5", "0.8"],
-        },
+        DatabaseTables.LINKER,
+        LinkerRecord(
+            atoms={
+                "N1": ["1.00", "1.51", "0.28"],
+                "N2": ["3.10", "2.51", "0.08"],
+                "N3": ["1.80", "1.5", "0.8"],
+            },
+            atoms_for_ops=["N1", "N2", "N3"],
+        ),
     )

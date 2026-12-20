@@ -5,6 +5,7 @@ from ducque.library.library_handler import AbstractLibraryRepository, LibraryRep
 from ducque.models.library_models import (
     AddMoleculeValidator,
     LibraryDatabase,
+    RemoveMoleculeValidator,
 )
 
 
@@ -57,9 +58,14 @@ class Library:
             override=override,
         )
 
-    def remove(self, entry: str) -> None:
+    def remove(self, input_content: str) -> None:
         """Remove residue from the library."""
-        self._repository.remove_entry(entry)
+        input_obj = safe_load(input_content)
+        validated_input = RemoveMoleculeValidator(**input_obj)
+        self._repository.remove_entry(
+            key=validated_input.entry_key,
+            table=validated_input.database_type,
+        )
 
     def recreate(self, entry: str) -> None:
         """Recreate residue from the library."""
